@@ -12,9 +12,14 @@
   "app": {
     "windows": [
       {
-        "title": "devmeter",
-        "width": 800,
-        "height": 600
+        "title": "DevMeter",
+        "width": 340,
+        "height": 480,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "resizable": false,
+        "skipTaskbar": true
       }
     ],
     "security": {
