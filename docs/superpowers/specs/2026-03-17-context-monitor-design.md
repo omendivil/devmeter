@@ -30,12 +30,12 @@ A lightweight menu bar app that:
 
 ### Color Coding
 
-| Context Used | Color   |
-|-------------|---------|
-| 0–69%       | Teal/green |
-| 70–84%      | Amber   |
-| 85%+        | Red     |
-| No session  | Gray (dimmed) |
+| Context Used | Color   | Notes |
+|-------------|---------|-------|
+| 0–79%       | Teal/green | Safe zone |
+| 80–89%      | Amber   | Warning — matches first notification threshold |
+| 90%+        | Red     | Critical — matches second notification threshold |
+| No session  | Gray (dimmed) | No active Claude Code session detected |
 
 ## Popover (Click Menu Bar Icon)
 
@@ -115,7 +115,9 @@ Claude Code
 
 **Status Line (Approach A — opt-in, real-time):**
 
-DevMeter writes a shell script to `~/.devmeter/statusline.sh` and adds a `statusLine` entry to `~/.claude/settings.json`. The script receives a JSON payload from Claude Code after every assistant message and writes it to `~/.devmeter/context.json`.
+DevMeter writes a shell script to `~/.devmeter/statusline.sh` and adds a `statusLine` entry to the user's `~/.claude/settings.json`. The script receives a JSON payload from Claude Code after every assistant message and writes it to `~/.devmeter/context.json`.
+
+**Conflict handling:** Before modifying settings, DevMeter checks if a `statusLine` entry already exists. If one is found, DevMeter warns the user and offers to either: (a) wrap the existing script so both run, or (b) skip statusLine setup and fall back to hooks-only mode. DevMeter never silently overwrites an existing statusLine config.
 
 Payload includes:
 - `context_window.total_input_tokens`
@@ -123,17 +125,23 @@ Payload includes:
 - `context_window.context_window_size`
 - `context_window.used_percentage`
 - `context_window.remaining_percentage`
+- `context_window.current_usage.input_tokens`
+- `context_window.current_usage.output_tokens`
+- `context_window.current_usage.cache_creation_input_tokens`
+- `context_window.current_usage.cache_read_input_tokens`
 - `cost.total_cost_usd`
 - `model.id`, `model.display_name`
 - `session_id`
 
 **Hooks (Approach B — always enabled):**
 
-Registers a `PostCompact` hook that writes compaction events to `~/.devmeter/events.jsonl`. Each event includes session ID, timestamp, and trigger type (manual/auto).
+Registers a `PostCompact` hook in the user's global `~/.claude/settings.json` (not project-level) so it fires across all projects. The hook writes compaction events to `~/.devmeter/events.jsonl`. Each event includes session ID, timestamp, and trigger type (manual/auto).
+
+**Hook conflict handling:** Claude Code hooks are an array — DevMeter appends its hook entry without removing existing hooks. On uninstall/disable, DevMeter removes only its own entry.
 
 **Fallback (Approach C — if A and B fail):**
 
-Polls `~/.claude/stats-cache.json` for aggregate usage stats. Shows a note that real-time tracking isn't available.
+Polls `~/.claude/stats-cache.json` for aggregate usage stats. Since this file contains cumulative daily stats rather than per-session context window data, the fallback UI shows "Claude Code session active — enable real-time tracking for context details" instead of attempting to derive a context percentage from aggregate data.
 
 ### File Watching
 
