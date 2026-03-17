@@ -37,6 +37,14 @@ A lightweight menu bar app that:
 | 90%+        | Red     | Critical — matches second notification threshold |
 | No session  | Gray (dimmed) | No active Claude Code session detected |
 
+### Visual Style
+
+**Dark mode (default):** Current zinc-900 aesthetic. Clean, minimal, solid colors.
+
+**Light mode:** Frosted glass / glossy look. The meter bar has a subtle glass reflection — a soft shine or highlight that sweeps across the fill. Inspired by macOS Sonoma widget styling. The popover background uses a translucent/frosted effect with backdrop blur.
+
+The app respects system theme preference and switches automatically.
+
 ## Popover (Click Menu Bar Icon)
 
 Anchored directly below the tray icon (not floating in screen center).
