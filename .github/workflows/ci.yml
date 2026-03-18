@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: bun install
+
+      - name: TypeScript check
+        run: bun run tsc --noEmit
+
+      - name: Build frontend
+        run: bun run build
+
+      - name: Rust check
+        run: cargo check --manifest-path src-tauri/Cargo.toml
