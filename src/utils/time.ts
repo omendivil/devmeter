@@ -20,3 +20,13 @@ export function timeAgo(date: Date): string {
   if (minutes < 60) return `${minutes}m ago`;
   return `${Math.floor(minutes / 60)}h ago`;
 }
+
+export function formatDuration(start: Date): string {
+  const seconds = Math.floor((Date.now() - start.getTime()) / 1000);
+  if (seconds < 60) return '<1m';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const remainMinutes = minutes % 60;
+  return `${hours}h ${remainMinutes}m`;
+}

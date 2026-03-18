@@ -1,22 +1,33 @@
-export interface QuotaWindow {
-  utilization: number | null;
-  resets_at: string | null;
+export interface ContextData {
+  session_id: string | null;
+  total_input_tokens: number;
+  total_output_tokens: number;
+  context_window_size: number;
+  used_percentage: number;
+  remaining_percentage: number;
+  model_id: string | null;
+  model_name: string | null;
+  cost_usd: number | null;
+  timestamp: string | null;
 }
 
-export interface UsageData {
-  five_hour: QuotaWindow | null;
-  seven_day: QuotaWindow | null;
-  seven_day_opus: QuotaWindow | null;
-  seven_day_sonnet: QuotaWindow | null;
-  extra_usage: unknown;
+export interface CompactEvent {
+  session_id: string | null;
+  trigger: 'auto' | 'manual';
+  timestamp: string;
 }
 
-export interface QuotaMeter {
-  id: string;
-  label: string;
-  utilization: number;
-  resetsAt: Date;
-  provider: string;
-}
+export type ConnectionStatus = 'connected' | 'idle' | 'setup-required';
 
-export type ConnectionStatus = 'connected' | 'error' | 'loading' | 'disconnected';
+export type DisplayMode = 'percentage' | 'bar';
+
+export interface AppSettings {
+  displayMode: DisplayMode;
+  warningThreshold: number;
+  criticalThreshold: number;
+  notificationsEnabled: boolean;
+  compactNotificationEnabled: boolean;
+  launchAtLogin: boolean;
+  setupMode: 'real-time' | 'basic' | 'none';
+  hasSeenInfoSections: boolean;
+}
