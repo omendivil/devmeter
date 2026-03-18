@@ -9,6 +9,6 @@
     "notification:default",
     "store:default",
     "autostart:default",
-    "event:default"
+    "core:event:default"
   ]
 }
