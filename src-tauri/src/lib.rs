@@ -1,3 +1,7 @@
+mod types;
+mod setup;
+mod watcher;
+
 use tauri::tray::{TrayIconBuilder, TrayIconEvent};
 use tauri::menu::{Menu, MenuEvent, MenuItem};
 use tauri::image::Image;
@@ -13,6 +17,12 @@ pub fn run() {
             Some(vec![]),
         ))
         .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![
+            setup::detect_claude_code,
+            setup::check_statusline_conflict,
+            setup::run_setup,
+            setup::get_watch_paths,
+        ])
         .setup(|app| {
             let quit = MenuItem::with_id(app, "quit", "Quit DevMeter", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&quit])?;
@@ -40,6 +50,15 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
+
+            // Start file watcher
+            let handle = app.handle().clone();
+            let home = dirs::home_dir().expect("Cannot find home directory");
+            let devmeter_dir = home.join(".devmeter");
+            let _ = std::fs::create_dir_all(&devmeter_dir);
+            let context_path = devmeter_dir.join("context.json");
+            let events_path = devmeter_dir.join("events.jsonl");
+            watcher::start_watching(handle, context_path, events_path);
 
             Ok(())
         })
